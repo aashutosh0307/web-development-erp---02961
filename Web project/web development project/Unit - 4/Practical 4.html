@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Student Marks Calculator</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: Verdana, Arial, sans-serif; background: #eef1f6; color: #1c2433; line-height: 1.6; }
+  header { background: #14305c; color: #fff; text-align: center; padding: 16px; border-bottom: 6px solid #e8a317; }
+  h1 { margin: 0; font-size: 1.5rem; }
+  main { max-width: 480px; margin: auto; padding: 16px; }
+  .card { background: #fff; padding: 20px; margin-bottom: 16px; border-left: 4px solid #14305c; }
+  label { display: block; margin-bottom: 10px; }
+  input { display: block; width: 100%; padding: 8px; font: inherit; border: 1px solid #9aa5b8; }
+  button { width: 100%; padding: 10px; font: inherit; background: #14305c; color: #fff; border: 0; cursor: pointer; }
+  #error { color: #b00020; }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+<header><h1>Student Marks Calculator</h1></header>
+<main>
+  <div class="card">
+    <label>Student name <input type="text" id="name"></label>
+    <label>Mathematics (0–100) <input type="number" class="mark" min="0" max="100"></label>
+    <label>Physics (0–100) <input type="number" class="mark" min="0" max="100"></label>
+    <label>Chemistry (0–100) <input type="number" class="mark" min="0" max="100"></label>
+    <label>English (0–100) <input type="number" class="mark" min="0" max="100"></label>
+    <label>Computer Science (0–100) <input type="number" class="mark" min="0" max="100"></label>
+    <button type="button" id="calculate">Calculate</button>
+    <p id="error" role="alert"></p>
+  </div>
+
+  <div class="card hidden" id="result" aria-live="polite">
+    <p>Name: <strong id="outName"></strong></p>
+    <p>Total: <strong id="outTotal"></strong></p>
+    <p>Percentage: <strong id="outPercent"></strong></p>
+    <p>Grade: <strong id="outGrade"></strong></p>
+  </div>
+</main>
+
+<script>
+  function getGrade(percentage) {
+    if (percentage >= 90) return "A+";
+    else if (percentage >= 80) return "A";
+    else if (percentage >= 70) return "B";
+    else if (percentage >= 60) return "C";
+    else if (percentage >= 50) return "D";
+    else if (percentage >= 33) return "E (Pass)";
+    else return "F (Fail)";
+  }
+
+  function calculateResult() {
+    const name = document.getElementById("name").value.trim();
+    const inputs = document.querySelectorAll(".mark");
+    const error = document.getElementById("error");
+    const result = document.getElementById("result");
+
+    error.textContent = "";
+    result.classList.add("hidden");
+
+    if (name === "") {
+      error.textContent = "Please enter the student name.";
+      return;
+    }
+
+    let total = 0;
+    for (const input of inputs) {
+      const marks = Number(input.value);
+      if (input.value === "" || marks < 0 || marks > 100) {
+        error.textContent = "Enter marks from 0 to 100 in every subject.";
+        input.focus();
+        return;
+      }
+      total += marks;
+    }
+
+    const maximum = inputs.length * 100;
+    const percentage = (total / maximum) * 100;
+
+    document.getElementById("outName").textContent = name;
+    document.getElementById("outTotal").textContent = total + " / " + maximum;
+    document.getElementById("outPercent").textContent = percentage.toFixed(2) + "%";
+    document.getElementById("outGrade").textContent = getGrade(percentage);
+    result.classList.remove("hidden");
+  }
+
+  document.getElementById("calculate").addEventListener("click", calculateResult);
+</script>
+</body>
+</html>
